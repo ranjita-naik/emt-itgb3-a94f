@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>137 of 91,103 — ITGB3 / ITGA5 prescreen</title>
+<meta name="claude:search" content="A dark, instrument-styled scientific report on the integrin subunits ITGB3 and ITGA5 across two published colorectal cancer single-cell cohorts. Its hero is an animated field of 91,103 dots, one per cell, that narrows to the 137 cells carrying both subunits. Includes compartment detection rates, a depth-controlled co-expression test, a detection-floor scatter, patient slopegraphs and a meta-analysis forest plot. Also called a bispecific target prescreen or a scRNA-seq compartment audit.">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#0d0d0f;--bg2:#141417;--bg3:#1b1b1f;--line:#2a2a30;--line2:#3a3a42;
+ --tx:#f0ece6;--tx2:#a8a39b;--tx3:#6e6a64;
+ --b3:#338ced;--a5:#d28e05;--dual:#e24d8b;--dim:#34343b;
+ --good:#0aac23;--bad:#eb6263;
+ color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:500;letter-spacing:-.015em;line-height:1.18;margin:0}
+h2{font-size:clamp(24px,3.4vw,34px);margin-bottom:10px}
+h3{font-size:16px;font-weight:600;margin:0 0 8px}
+p{margin:0 0 16px;color:var(--tx2)}
+p strong{color:var(--tx);font-weight:600}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.wrap{max-width:1000px;margin:0 auto;padding:0 28px}
+.narrow{max-width:680px}
+section{padding:72px 0;border-top:1px solid var(--line)}
+.kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);font-weight:600;margin:0 0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:40px 0 32px;position:relative}
+.hero .wrap{width:100%}
+.eyebrow{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--tx3);font-weight:600;margin:0 0 22px}
+.hero h1{font-size:clamp(34px,6.2vw,68px);margin-bottom:20px}
+.hero h1 .hl{color:var(--dual)}
+.hero .sub{font-size:clamp(16px,1.9vw,19px);color:var(--tx2);max-width:60ch;line-height:1.55;margin:0 0 30px}
+.hero .sub b{color:var(--tx);font-weight:500}
+#field{width:100%;height:290px;display:block;border-radius:6px}
+.fieldwrap{position:relative;background:#09090b;border:1px solid var(--line);border-radius:8px;padding:14px 14px 10px;margin-bottom:14px}
+.bands{display:flex;gap:2px;margin-bottom:9px;font-size:9.5px;letter-spacing:.02em;color:var(--tx3);font-family:"IBM Plex Mono",monospace;text-transform:uppercase}
+.bands div{overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--line2);padding-bottom:4px;color:var(--tx3)}
+.bandkey{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:11px;font-size:11px;color:var(--tx3);font-family:"IBM Plex Mono",monospace}
+.bandkey b{color:var(--tx2);font-weight:600;margin-right:3px}
+.bandkey i{font-style:normal;opacity:.6}
+.stageline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.sbtn{background:transparent;border:1px solid var(--line2);color:var(--tx2);font:500 12px/1 "IBM Plex Sans",sans-serif;padding:8px 13px;border-radius:999px;cursor:pointer;transition:.18s;display:flex;align-items:center;gap:7px}
+.sbtn:hover{border-color:var(--tx3);color:var(--tx)}
+.sbtn[aria-pressed="true"]{background:var(--bg3);border-color:var(--tx3);color:var(--tx)}
+.sbtn i{width:8px;height:8px;border-radius:50%;display:block}
+.caption{font-size:11.5px;color:var(--tx3);margin:10px 0 0;line-height:1.5}
+.funnel{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:22px}
+.fn{padding:16px 18px;border-right:1px solid var(--line);background:var(--bg2)}
+.fn:last-child{border-right:0;background:linear-gradient(180deg,rgba(226,77,139,.14),rgba(226,77,139,.04))}
+.fn .v{font-family:Newsreader,serif;font-size:clamp(22px,3vw,33px);font-weight:500;line-height:1;letter-spacing:-.02em;display:block}
+.fn .k{font-size:11.5px;color:var(--tx2);margin-top:8px;line-height:1.4}
+.fn .p{font-size:10.5px;color:var(--tx3);margin-top:4px;font-family:"IBM Plex Mono",monospace}
+@media(max-width:760px){.funnel{grid-template-columns:repeat(2,1fr)}.fn:nth-child(2n){border-right:0}.fn:nth-child(-n+2){border-bottom:1px solid var(--line)}#field{height:200px}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Prepared for EMT Biopharma · independent prescreen preview · 2 of 22 cohorts</p>
+    <h1>64,185 tumor cells.<br><span class="hl">137</span> can bind a bispecific.</h1>
+    <p class="sub">Your β3/α5 bispecific needs both subunits on the <b>same cell</b>. We prescreened two of your candidate cohorts end to end against the Section&nbsp;5 specification — 91,103 QC-passed cells, of which 64,185 fall in the five tumor compartments plus a normal-epithelial comparator. ITGA5 is abundant in tumor endothelium and stroma, exactly as you hypothesised. <b>ITGB3 is almost nowhere</b> — and the intersection — the only population the molecule can engage — is 0.21% of them.</p>
+
+    <div class="fieldwrap">
+      <div class="bands" id="bands"></div>
+      <canvas id="field"></canvas>
+      <div class="bandkey" id="bandkey"></div>
+      <div class="stageline">
+        <button class="sbtn" data-s="0"><i style="background:var(--dim)"></i>All cells</button>
+        <button class="sbtn" data-s="1"><i style="background:var(--a5)"></i>ITGA5⁺</button>
+        <button class="sbtn" data-s="2"><i style="background:var(--b3)"></i>ITGB3⁺</button>
+        <button class="sbtn" data-s="3"><i style="background:var(--dual)"></i>Both</button>
+        <span class="caption" style="margin:0 0 0 6px" id="stagenote"></span>
+      </div>
+    </div>
+    <p class="caption">One dot per QC-passed cell, grouped left to right by compartment; position within a compartment is arbitrary, not an embedding. Dual-positive cells are drawn larger so that 137 of them remain visible among 64,185.</p>
+
+    <div class="funnel">
+      <div class="fn"><span class="v">64,185</span><div class="k">Compartment-assigned cells</div><div class="p">of 91,103 · 29 patients</div></div>
+      <div class="fn"><span class="v" style="color:var(--a5)">6,020</span><div class="k">Detect ITGA5</div><div class="p">9.4% of cells</div></div>
+      <div class="fn"><span class="v" style="color:var(--b3)">257</span><div class="k">Detect ITGB3</div><div class="p">0.40% of cells</div></div>
+      <div class="fn"><span class="v" style="color:var(--dual)">137</span><div class="k">Detect both — the engageable population</div><div class="p">0.21% of cells</div></div>
+    </div>
+  </div>
+</header>
+
+<section>
+<div class="wrap narrow">
+<p class="kicker">Finding 01 · Compartment ranking</p>
+<h2>Your hypothesis holds for α5. It does not survive for β3.</h2>
+<p>Section 3 expects both targets to be predominantly vascular and stromal, with malignant epithelium ranking last. <strong>For ITGA5 that is confirmed in both cohorts independently.</strong> For ITGB3 the ordering is similar but the entire scale collapses: its highest compartment detection anywhere in these data is 5.9%, in mural cells, on 444 cells in one cohort.</p>
+</div>
+<div class="wrap">
+<style>
+.lgd{display:flex;gap:20px;flex-wrap:wrap;font-size:12px;color:var(--tx2);margin:26px 0 18px}
+.lgd i{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:7px;vertical-align:-1px}
+.crow{display:grid;grid-template-columns:140px 58px 1fr;gap:16px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.crow:first-child{border-top:0}
+.cnm{font-size:13.5px;color:var(--tx);text-align:right;line-height:1.3}
+.ctg{font-size:10px;color:var(--tx3);font-family:"IBM Plex Mono",monospace;text-align:right;line-height:1.5}
+.cbar{display:grid;grid-template-columns:1fr 54px;gap:12px;align-items:center}
+.cbar+.cbar{margin-top:4px}
+.ctrk{height:9px;background:var(--bg3);border-radius:0 3px 3px 0;overflow:hidden}
+.cfil{height:100%;border-radius:0 3px 3px 0;min-width:2px;transition:width .9s cubic-bezier(.2,.7,.3,1)}
+.cval{font-size:11.5px;font-family:"IBM Plex Mono",monospace;color:var(--tx2);text-align:right}
+.cval b{color:var(--tx);font-weight:500}
+.cax{display:grid;grid-template-columns:140px 58px 1fr;gap:16px;margin-top:10px;font-size:10.5px;color:var(--tx3);font-family:"IBM Plex Mono",monospace}
+.caxi{display:grid;grid-template-columns:1fr 54px;gap:12px}
+.caxt{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:6px}
+@media(max-width:700px){.crow,.cax{grid-template-columns:1fr}.cnm,.ctg{text-align:left}}
+</style>
+<div class="lgd"><span><i style="background:var(--a5)"></i>ITGA5 detection</span><span><i style="background:var(--b3)"></i>ITGB3 detection</span><span style="color:var(--tx3)">% of QC-passed cells in that compartment · tumor samples</span></div>
+<div id="comp"></div>
+<div class="cax"><span></span><span></span><div class="caxi"><div class="caxt"><span>0</span><span>40</span><span>80%</span></div><span></span></div></div>
+</div>
+<div class="wrap narrow">
+<p class="caption" style="margin-top:22px">Malignant epithelium is separated from normal epithelium before counting, per Section 5.2 — pooled, the ranking you asked us to test would be invisible. Mural cells are split from fibroblasts, so the smooth-muscle arm of the safety read stands on its own.</p>
+</div>
+</section>
+
+<section>
+<div class="wrap narrow">
+<p class="kicker">Finding 02 · The co-expression trap</p>
+<h2>Your tracker asks for this number in a way that returns 4.4×. The answer is 1.0×.</h2>
+<p>The workbook has <span class="mono">ITGB3+ITGA5 co-det%</span> and <span class="mono">Co-detection obs/exp</span> as whole-cohort columns. Filled in as written they report strong positive co-occurrence — <strong>6.9× and 3.8× naively, still 4.4× and 2.5× after the Section 5.5 depth control.</strong></p>
+<p>Both are artifacts of composition. Cells differ in capture efficiency <em>and</em> in identity, and pooling compartments confounds the two. Run the same test inside each compartment and the signal disappears. Press play.</p>
+</div>
+<div class="wrap">
+<style>
+.trap{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:26px 26px 20px;margin-top:26px}
+.trapgrid{display:grid;grid-template-columns:1fr;gap:5px;position:relative;min-height:230px}
+.trow{display:grid;grid-template-columns:170px 1fr 112px;gap:16px;align-items:center;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s}
+.trow.on{opacity:1;transform:none}
+.tlb{font-size:12.5px;text-align:right;color:var(--tx)}
+.tlb em{font-style:normal;display:block;font-size:10.5px;color:var(--tx3);font-family:"IBM Plex Mono",monospace}
+.ttr{position:relative;height:24px}
+.ttr::before{content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--line2)}
+.tci{position:absolute;top:11px;height:2px;background:var(--tx3);opacity:.6;transition:left .8s cubic-bezier(.3,.8,.3,1),width .8s}
+.tpt{position:absolute;top:6px;width:12px;height:12px;border-radius:50%;margin-left:-6px;transition:left .8s cubic-bezier(.3,.8,.3,1),background .5s}
+.tvl{font-size:11.5px;font-family:"IBM Plex Mono",monospace;color:var(--tx2)}
+.tvl b{color:var(--tx);font-weight:500}
+.tscale{display:grid;grid-template-columns:170px 1fr 112px;gap:16px;font-size:10.5px;color:var(--tx3);font-family:"IBM Plex Mono",monospace;margin-bottom:12px}
+.tsin{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:5px}
+.pbtn{background:var(--dual);border:0;color:#fff;font:600 12.5px/1 "IBM Plex Sans",sans-serif;padding:11px 20px;border-radius:999px;cursor:pointer;margin-top:18px}
+.pbtn:hover{filter:brightness(1.1)}
+.tstep{font-size:12.5px;color:var(--tx2);margin-top:16px;min-height:40px;line-height:1.5}
+.tstep b{color:var(--tx)}
+@media(max-width:700px){.trow,.tscale{grid-template-columns:1fr}.tlb{text-align:left}}
+</style>
+<div class="trap">
+  <div class="tscale"><span></span><div class="tsin" style="position:relative"><span>0×</span><span style="position:absolute;left:14.3%;transform:translateX(-50%);color:var(--tx2)">1× — no co-expression</span><span>7×</span></div><span></span></div>
+  <div class="trapgrid" id="trap"></div>
+  <div class="tstep" id="tstep">Three steps: what the tracker returns, what depth control alone removes, and what is left once compartment is held fixed.</div>
+  <button class="pbtn" id="tplay">▶ Run the three steps</button>
+</div>
+</div>
+<div class="wrap narrow">
+<style>
+.ka{border:1px solid var(--line);border-left:2px solid var(--b3);border-radius:8px;padding:22px 24px;margin-top:30px;background:var(--bg2)}
+.simtag{display:inline-block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);border:1px solid var(--line2);border-radius:4px;padding:3px 8px;font-weight:600;margin-bottom:12px}
+.katab{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:14px}
+.katab th{text-align:left;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);font-weight:600;padding:0 14px 9px 0;border-bottom:1px solid var(--line)}
+.katab td{padding:10px 14px 10px 0;border-bottom:1px solid var(--line);font-family:"IBM Plex Mono",monospace}
+.katab tr:last-child td{border-bottom:0}
+</style>
+<div class="ka">
+  <span class="simtag">Simulated data · planted answer</span>
+  <h3>The same statistic, verified against a known truth</h3>
+  <p style="font-size:14px">Section 2 requires the co-expression null to be checked against a worked example before any result is reported. We plant a true co-expression odds ratio into synthetic data carrying realistic depth variation, then ask each statistic to recover it.</p>
+  <table class="katab">
+    <tr><th>Planted truth</th><th>Naive obs/exp</th><th>Depth-controlled</th></tr>
+    <tr><td>1.00 · independent</td><td style="color:var(--bad)">1.25</td><td style="color:var(--good)">1.01</td></tr>
+    <tr><td>1.50 · co-expressed</td><td style="color:var(--bad)">1.86</td><td style="color:var(--good)">1.51</td></tr>
+    <tr><td>0.60 · exclusive</td><td style="color:var(--bad)">0.76</td><td style="color:var(--good)">0.62</td></tr>
+  </table>
+  <p style="font-size:13.5px;margin:16px 0 0">A fourth scenario plants independence inside two compartments of unequal abundance and pools them. Depth control alone still returns 2.26×; only the within-compartment test returns 1.02×. That is the failure reproduced in your two cohorts above — and the one that would have put a false positive in front of a review committee.</p>
+</div>
+</div>
+</section>
+
+<section>
+<div class="wrap narrow">
+<p class="kicker">Finding 03 · Detection floor</p>
+<h2>Where β3 is absent, and where it is merely invisible</h2>
+<p>Section 5.3 asks for the floor to be stated and for a null to count only above it. Plotted against sequencing depth, that floor is a curve — and it sorts the ITGB3 result into two claims that look identical in a spreadsheet.</p>
+<p><strong>Every ITGB3 measurement in these cohorts sits below the curve.</strong> In malignant epithelium the floor is low (5.4 CPM at 19,351 median UMI), so absence there is informative. In endothelium the floor is 13.8–18.4 CPM, and a real αvβ3 endothelial signal could sit underneath it undetected. ITGA5, by contrast, clears the curve by more than an order of magnitude everywhere it matters.</p>
+</div>
+<div class="wrap">
+<style>
+.scat{margin-top:28px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:22px}
+#floor{width:100%;height:400px;display:block}
+@media(max-width:700px){#floor{height:330px}}
+</style>
+<div class="scat"><svg id="floor" viewBox="0 0 900 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Expression against sequencing depth, with the detection floor curve"></svg></div>
+</div>
+<div class="wrap narrow"><p class="caption" style="margin-top:18px">Floor curve is the expression level detectable in at least 10% of cells at a given median UMI depth. Points below it cannot be distinguished from zero at that depth. Both axes logarithmic; denominator per Section 5.3 is QC-passed cells of the assigned compartment.</p></div>
+</section>
+
+<section>
+<div class="wrap narrow">
+<p class="kicker">Finding 04 · Unit of analysis</p>
+<h2>Same contrast. Significant on cells, null on patients.</h2>
+<p>Tumor versus adjacent-normal endothelium, in your own candidate cohorts. Treating cells as replicates returns p = 0.036 and p = 0.026 for ITGB3 — two cohorts apparently agreeing. Treating the patient as the replicate, as Section 5.4 requires, returns p = 0.625 and p = 0.25.</p>
+<p>The reason is visible the moment each patient is drawn as a line. <strong>ITGB3 moves in both directions, and the entire panel sits beneath the endothelial detection floor. ITGA5 rises in every patient, an order of magnitude above it.</strong> Nothing changed but the denominator.</p>
+</div>
+<div class="wrap">
+<style>
+.slopes{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px}
+.sl{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:20px 20px 14px}
+.sl h3{font-size:14px;margin-bottom:3px}
+.sl .shd{font-size:11.5px;color:var(--tx3);margin-bottom:14px;font-family:"IBM Plex Mono",monospace}
+.sl svg{width:100%;height:250px;display:block}
+.verdict{font-size:12.5px;color:var(--tx2);margin-top:12px;padding-top:12px;border-top:1px solid var(--line);line-height:1.5}
+.verdict b{color:var(--tx)}
+@media(max-width:700px){.slopes{grid-template-columns:1fr}}
+</style>
+<div class="slopes">
+  <div class="sl">
+    <h3 style="color:var(--b3)">ITGB3 · endothelium</h3>
+    <div class="shd">11 patients, both cohorts · pseudobulk CPM</div>
+    <svg id="slb3" viewBox="0 0 320 250" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="verdict"><b>6 up, 2 down, 3 flat at zero — and every value sits below the detection floor.</b> Pooled across patients this is noise; pooled across cells it reads as a finding.</div>
+  </div>
+  <div class="sl">
+    <h3 style="color:var(--a5)">ITGA5 · endothelium</h3>
+    <div class="shd">11 patients, both cohorts · pseudobulk CPM</div>
+    <svg id="sla5" viewBox="0 0 320 250" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="verdict"><b>All 11 rise, most more than doubling</b> — an order of magnitude clear of the same floor. This survives the patient-level test, and it is the α5 arm.</div>
+  </div>
+</div>
+</div>
+</section>
+
+<section>
+<div class="wrap narrow">
+<p class="kicker">Finding 05 · Meta-analysis</p>
+<h2>Combined across cohorts, only α5 moves.</h2>
+<p>Random-effects meta-analysis of the paired tumor-versus-normal contrast — combined, not integrated, per Section 5.6. On two cohorts the heterogeneity estimate is weak and the intervals are wide; both are shown rather than smoothed away.</p>
+</div>
+<div class="wrap">
+<style>
+.fore{margin-top:26px}
+.fhd{display:grid;grid-template-columns:150px 1fr 150px;gap:16px;font-size:10.5px;color:var(--tx3);font-family:"IBM Plex Mono",monospace;margin-bottom:10px}
+.fsc{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:5px}
+.frw{display:grid;grid-template-columns:150px 1fr 150px;gap:16px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.fnm{font-size:13px;text-align:right;color:var(--tx)}
+.fnm em{font-style:normal;color:var(--tx3);font-size:10.5px;display:block;font-family:"IBM Plex Mono",monospace}
+.ftk{position:relative;height:24px}
+.fz{position:absolute;top:-11px;bottom:-11px;width:1px;background:var(--line2)}
+.fci{position:absolute;top:11px;height:2px}
+.fcap{position:absolute;top:7px;width:1px;height:10px}
+.fdm{position:absolute;top:6px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg)}
+.fvl{font-size:11px;font-family:"IBM Plex Mono",monospace;color:var(--tx2)}
+.fvl b{color:var(--tx);font-weight:500}
+@media(max-width:700px){.frw,.fhd{grid-template-columns:1fr}.fnm{text-align:left}}
+</style>
+<div class="fore">
+  <div class="fhd"><span></span><div class="fsc"><span>−2</span><span>0 — no change</span><span>+4 log₂FC</span></div><span></span></div>
+  <div id="forest"></div>
+</div>
+</div>
+<div class="wrap narrow"><p class="caption" style="margin-top:18px">Diamond is the pooled random-effects estimate, bar the 95% interval, I² in the right column. Paired within patient on pseudobulk CPM, compartments with ≥20 cells per sample. Filled diamonds exclude zero.</p></div>
+</section>
+
+<section>
+<div class="wrap narrow">
+<p class="kicker">Finding 06 · Two things the tracker cannot catch</p>
+<h2>A platelet problem and an unassignable block</h2>
+</div>
+<div class="wrap">
+<style>
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:26px}
+.cd{border:1px solid var(--line);border-radius:10px;padding:24px;background:var(--bg2)}
+.cd .big{font-family:Newsreader,serif;font-size:40px;font-weight:500;line-height:1;letter-spacing:-.02em;display:block;margin-bottom:14px}
+.cd p{font-size:13.5px;margin-bottom:0}
+.cd p+p{margin-top:12px}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+</style>
+<div class="two">
+  <div class="cd">
+    <span class="big" style="color:var(--bad)">7.3%</span>
+    <h3>of ITGB3⁺ cells carry platelet markers</h3>
+    <p>In GSE132465, 7.3% of all ITGB3-detecting cells also detect PPBP or PF4 (1.7% in GSE144735). On those cells the β3 signal is <strong>αIIbβ3, not αvβ3</strong> — it belongs in your Section 5.8 platelet risk assessment, not in your target thesis.</p>
+    <p>Because ITGB3 is so sparse, that contaminated slice is a meaningful share of the little signal there is. <strong>42% of ITGB3⁺ cells in GSE132465 are myeloid</strong>, the compartment where platelet carryover concentrates.</p>
+  </div>
+  <div class="cd">
+    <span class="big" style="color:var(--a5)">2,812</span>
+    <h3>epithelial cells the labels cannot assign</h3>
+    <p>GSE144735 ships author annotations, so the tracker reads <span class="mono">Author annotations: Yes</span> and scores it well. But its tumor-border samples carry 2,812 cells labelled only <span class="mono">Epithelial cells</span> — no subtype, no malignant call.</p>
+    <p>Those cells cannot be placed on either side of the malignant-versus-normal split your Section 3 claim rests on. They need the inferred-CNV step, which your scope budgets but which the prescreen grid gives no column to flag. We would add one.</p>
+  </div>
+</div>
+</div>
+</section>
+
+<section>
+<div class="wrap narrow">
+<p class="kicker">What follows</p>
+<h2>Three things worth settling at the Section 2 gate</h2>
+<style>
+.qs{counter-reset:q;margin-top:26px}
+.q{display:grid;grid-template-columns:34px 1fr;gap:18px;padding:22px 0;border-top:1px solid var(--line)}
+.q::before{counter-increment:q;content:"0" counter(q);font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--tx3);padding-top:3px}
+.q h3{margin-bottom:7px;font-size:15px}
+.q p{font-size:14px;margin:0}
+</style>
+<div class="qs">
+  <div class="q"><div><h3>Whether the β3 arm has a depth problem or a biology problem</h3><p>Both readings are live on this evidence, and they point to different programmes. Which of the remaining twenty cohorts can resolve endothelial β3 at all is a prescreening question with a concrete answer — and it decides whether the main analysis can answer your central question or only bound it.</p></div></div>
+  <div class="q"><div><h3>Whether co-expression is scored per compartment or per cohort</h3><p>On these data that single convention moves the headline statistic from 1.0× to 4.4×. We would restructure those two tracker columns before any cohort is scored, since every downstream number inherits the choice.</p></div></div>
+  <div class="q"><div><h3>Whether the breast gap is worth filling</h3><p>Four candidates, one normal comparator, no clean treated contrast. We have a specific view on reaching three usable breast cohorts, and on whether a substitute indication serves the programme better — including which one, and what each option costs you in comparability.</p></div></div>
+</div>
+</div>
+</section>
+
+<section style="padding-bottom:90px">
+<div class="wrap narrow">
+<style>
+.prov h3{color:var(--tx2);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px}
+.prov p,.prov li{font-size:13px;color:var(--tx3);line-height:1.6}
+.prov ul{padding-left:18px;margin:0 0 16px}
+.prov li{margin-bottom:8px}
+.prov strong{color:var(--tx2)}
+</style>
+<div class="prov">
+<h3>Scope and provenance</h3>
+<p>Two cohorts of twenty-two, chosen because both publish open processed matrices with author annotations and a matched adjacent-normal arm — the fastest honest test of the Section 5 specification. Counts come from the depositors' raw UMI matrices as retrieved from GEO. Compartments follow author labels mapped to your five-compartment scheme, with mural split from fibroblast and malignant epithelium taken from subtyped tumor cells.</p>
+<ul>
+  <li><strong>Not done here:</strong> inferred-CNV separation of malignant epithelium, ambient-RNA correction, dissociation-stress adjustment, normal-tissue safety margins, and the other twenty cohorts. These figures are provisional; ambient correction in particular moves the malignant-epithelial numbers in a known direction.</li>
+  <li><strong>Simulated content</strong> appears only in the labelled panel under Finding 02. Every other number here is measured from the two cohorts named.</li>
+  <li><strong>Both cohorts come from a single publication</strong> and share a processing pipeline, so their agreement is weaker evidence than two independent cohorts. The meta-analysis demonstrates the machinery; it does not settle the question.</li>
+</ul>
+<p>GSE132465 — 23 patients, 63,689 cells. GSE144735 — 6 patients, 27,414 cells. NCBI GEO, retrieved December 2026.</p>
+</div>
+</div>
+</section>
+
+<script>
+const ORDER=["Endothelial","Mural","Fibroblast","Myeloid","Lymphoid","Malignant epithelial","Normal epithelial"];
+const SHORT={"Endothelial":"Endothel.","Mural":"Mural","Fibroblast":"Fibroblast","Myeloid":"Myeloid","Lymphoid":"Lymphoid","Malignant epithelial":"Malignant epi.","Normal epithelial":"Normal epi."};
+const PC={
+ "Endothelial":{both:36,a5:1258,b3:6,none:488},
+ "Mural":{both:20,a5:284,b3:23,none:801},
+ "Fibroblast":{both:46,a5:1776,b3:17,none:1887},
+ "Myeloid":{both:34,a5:1576,b3:59,none:6773},
+ "Lymphoid":{both:0,a5:676,b3:8,none:26522},
+ "Malignant epithelial":{both:1,a5:304,b3:6,none:19370},
+ "Normal epithelial":{both:0,a5:9,b3:1,none:2204}};
+const COL={none:"#34343b",a5:"#d28e05",b3:"#338ced",both:"#e24d8b"};
+
+/* ---------- hero cell field ---------- */
+(function(){
+ const cv=document.getElementById("field"),bands=document.getElementById("bands");
+ const total=Object.values(PC).reduce((s,d)=>s+d.both+d.a5+d.b3+d.none,0);
+ bands.innerHTML=ORDER.map((c,i)=>{const n=PC[c].both+PC[c].a5+PC[c].b3+PC[c].none;
+   return `<div style="flex:${n}" title="${c}">${i+1}</div>`}).join("");
+ document.getElementById("bandkey").innerHTML=ORDER.map((c,i)=>{const n=PC[c].both+PC[c].a5+PC[c].b3+PC[c].none;
+   return `<span><b>${i+1}</b> ${SHORT[c]} <i>${n.toLocaleString()}</i></span>`}).join("");
+ let layers={},W=0,H=0,dpr=1;
+ let rnd=(s=>()=>(s=s*1664525+1013904223>>>0)/4294967296)(99);
+ function build(){
+  const r=cv.getBoundingClientRect(); dpr=Math.min(2,devicePixelRatio||1);
+  W=Math.max(320,Math.round(r.width)); H=Math.round(r.height);
+  cv.width=W*dpr; cv.height=H*dpr;
+  const area=W*H, pitch=Math.max(1.5,Math.sqrt(area/total)*.96);
+  const rows=Math.max(1,Math.floor(H/pitch));
+  layers={}; for(const k in COL){const c=document.createElement("canvas");c.width=W*dpr;c.height=H*dpr;
+    const x=c.getContext("2d");x.scale(dpr,dpr);x.fillStyle=COL[k];layers[k]={c,x}}
+  let xoff=0;
+  for(const comp of ORDER){
+    const d=PC[comp], n=d.both+d.a5+d.b3+d.none;
+    const cols=Math.max(1,Math.round(n/rows)), bw=cols*pitch;
+    // deterministic shuffle of states inside this compartment band
+    const st=[]; for(let i=0;i<d.none;i++)st.push("none"); for(let i=0;i<d.a5;i++)st.push("a5");
+    for(let i=0;i<d.b3;i++)st.push("b3"); for(let i=0;i<d.both;i++)st.push("both");
+    for(let i=st.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[st[i],st[j]]=[st[j],st[i]]}
+    for(let i=0;i<st.length;i++){
+      const col=Math.floor(i/rows), row=i%rows;
+      const px=xoff+col*pitch+pitch*.1, py=row*pitch+pitch*.1;
+      if(px>W-1) continue;
+      const g=layers[st[i]].x, big=st[i]==="both";
+      if(big){g.globalAlpha=.3;g.beginPath();g.arc(px+1.3,py+1.3,4.2,0,6.3);g.fill();g.globalAlpha=1;
+              g.beginPath();g.arc(px+1.3,py+1.3,2.2,0,6.3);g.fill()}
+      else if(st[i]==="none"){g.fillRect(px,py,Math.max(1.2,pitch*.62),Math.max(1.2,pitch*.62))}
+      else{g.beginPath();g.arc(px+pitch*.35,py+pitch*.35,Math.max(1,pitch*.46),0,6.3);g.fill()}
+    }
+    xoff+=bw+2;
+  }
+ }
+ const AL=[{none:1,a5:.07,b3:.07,both:.1},{none:.3,a5:1,b3:.1,both:.9},{none:.18,a5:.3,b3:1,both:1},{none:.1,a5:.1,b3:.12,both:1}];
+ const NOTE=["64,185 compartment-assigned cells, grouped by compartment","6,020 cells detect ITGA5 — concentrated in endothelium, fibroblasts and mural cells","257 cells detect ITGB3 — scattered, and most of them myeloid","137 cells detect both — 0.21%. This is the engageable population."];
+ let cur=AL[0].slice?null:{...AL[0]}, target={...AL[0]}, stage=0, raf=null;
+ const ctx=cv.getContext("2d");
+ function draw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  for(const k of ["none","a5","b3","both"]){ctx.globalAlpha=cur[k];ctx.drawImage(layers[k].c,0,0,W,H)}
+  ctx.globalAlpha=1;
+ }
+ function tick(){
+  let moving=false;
+  for(const k in target){const d=target[k]-cur[k]; if(Math.abs(d)>.004){cur[k]+=d*.12;moving=true}else cur[k]=target[k]}
+  draw(); raf=moving?requestAnimationFrame(tick):null;
+ }
+ function go(s){stage=s;target={...AL[s]};
+  document.getElementById("stagenote").textContent=NOTE[s];
+  document.querySelectorAll(".sbtn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s==String(s)));
+  if(!raf)raf=requestAnimationFrame(tick)}
+ document.querySelectorAll(".sbtn").forEach(b=>b.onclick=()=>{clearTimeout(auto);go(+b.dataset.s)});
+ function init(){build();cur={...AL[0]};go(0);draw()}
+ init();
+ let auto=0,seq=1;
+ const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ if(!reduce){const step=()=>{if(seq<4){go(seq++);auto=setTimeout(step,2100)}};auto=setTimeout(step,1300)}
+ let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{build();draw()},200)});
+})();
+
+/* ---------- compartment bars ---------- */
+(function(){
+ const D=[["Endothelial",[[76.22,2.57,740],[69.66,2.19,1048]]],["Mural / pericyte",[[36.49,5.86,444],[20.76,2.49,684]]],
+  ["Fibroblast",[[54.43,1.80,1501],[45.17,1.62,2225]]],["Myeloid",[[19.27,0.98,6403],[18.44,1.47,2039]]],
+  ["Lymphoid",[[2.47,0.04,20677],[2.54,0.00,6529]]],["Malignant epithelial",[[1.23,0.03,17469],[4.07,0.09,2212]]],
+  ["Normal epithelial",[[0.47,0.09,1070],[0.35,0.00,1144]]]];
+ const M=80;
+ document.getElementById("comp").innerHTML=D.map(([c,a])=>`<div class="crow">
+  <div class="cnm">${c}</div>
+  <div class="ctg">${a.map((d,i)=>`${i?"144735":"132465"}<br><span style="opacity:.7">n=${d[2].toLocaleString()}</span>`).join("<br>")}</div>
+  <div>${a.map(d=>`
+    <div class="cbar"><div class="ctrk"><div class="cfil" data-w="${d[0]/M*100}" style="width:0;background:var(--a5)"></div></div><div class="cval"><b>${d[0].toFixed(1)}</b></div></div>
+    <div class="cbar" style="margin-bottom:9px"><div class="ctrk"><div class="cfil" data-w="${d[1]/M*100}" style="width:0;background:var(--b3)"></div></div><div class="cval">${d[1].toFixed(2)}</div></div>`).join("")}
+  </div></div>`).join("");
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){
+   e.target.querySelectorAll(".cfil").forEach((f,i)=>setTimeout(()=>f.style.width=f.dataset.w+"%",i*35));io.unobserve(e.target)}}),{threshold:.15});
+ io.observe(document.getElementById("comp"));
+})();
+
+/* ---------- co-expression trap ---------- */
+(function(){
+ const STEPS=[
+  [{l:"All cells, naive",s:"GSE132465 · as the tracker asks",v:6.94,c:"var(--bad)"},
+   {l:"All cells, naive",s:"GSE144735",v:3.83,c:"var(--bad)"}],
+  [{l:"All cells, depth-controlled",s:"GSE132465",v:4.42,c:"var(--a5)"},
+   {l:"All cells, depth-controlled",s:"GSE144735",v:2.49,c:"var(--a5)"}],
+  [{l:"Within endothelial",s:"GSE132465",v:1.09,ci:[0.98,1.26],c:"var(--b3)"},
+   {l:"Within endothelial",s:"GSE144735",v:0.99,ci:[0.88,1.10],c:"var(--b3)"},
+   {l:"Within mural",s:"GSE132465",v:0.99,ci:[0.67,1.29],c:"var(--b3)"},
+   {l:"Within fibroblast",s:"GSE132465",v:1.28,ci:[1.09,1.52],c:"var(--b3)"},
+   {l:"Within fibroblast",s:"GSE144735",v:1.11,ci:[0.64,1.57],c:"var(--b3)"}]];
+ const MSG=["<b>Step 1 — as specified in the workbook.</b> Co-detection across all cells, against a null that ignores sequencing depth. Reads as strong co-expression.",
+  "<b>Step 2 — depth controlled.</b> The Section 5.5 null removes the capture-efficiency component. Lower, but still far above 1×.",
+  "<b>Step 3 — compartment held fixed.</b> The remaining excess was composition. Every within-compartment estimate lands at the null, with intervals spanning 1."];
+ const S=v=>Math.min(v,7)/7*100, box=document.getElementById("trap"), msg=document.getElementById("tstep"), btn=document.getElementById("tplay");
+ function render(upto){
+  const rows=STEPS.slice(0,upto+1).flat();
+  box.innerHTML=rows.map(d=>`<div class="trow">
+    <div class="tlb">${d.l}<em>${d.s}</em></div>
+    <div class="ttr" style="--z:0">${d.ci?`<div class="tci" style="left:${S(d.ci[0])}%;width:${S(d.ci[1])-S(d.ci[0])}%"></div>`:""}
+      <div class="tpt" style="left:${S(d.v)}%;background:${d.c}"></div></div>
+    <div class="tvl"><b>${d.v.toFixed(2)}×</b>${d.ci?` [${d.ci[0].toFixed(2)}–${d.ci[1].toFixed(2)}]`:""}</div></div>`).join("");
+  box.querySelectorAll(".ttr").forEach(t=>t.style.setProperty("--zz",S(1)+"%"));
+  requestAnimationFrame(()=>box.querySelectorAll(".trow").forEach((r,i)=>setTimeout(()=>r.classList.add("on"),i*70)));
+  msg.innerHTML=MSG[upto];
+ }
+ const st=document.createElement("style");st.textContent=".ttr::before{left:"+S(1)+"%}";document.head.appendChild(st);
+ let at=0,timer=null;
+ function play(){clearInterval(timer);at=0;render(0);btn.textContent="▶ Replay";
+  timer=setInterval(()=>{at++;if(at>2){clearInterval(timer);return}render(at)},2300)}
+ btn.onclick=play;
+ render(0);
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){play();io.disconnect()}}),{threshold:.4});
+ io.observe(box);
+})();
+
+/* ---------- detection floor scatter ---------- */
+(function(){
+ const P=[
+  ["Endothelial",7661,2.7,264.6,"132465"],["Mural",9058,5.4,58.2,"132465"],["Fibroblast",11301,1.6,151.2,"132465"],
+  ["Myeloid",4808,1.9,42.2,"132465"],["Lymphoid",2590,0.1,6.7,"132465"],["Malignant epi.",19351,0.04,0.7,"132465"],
+  ["Normal epi.",4519,0.1,0.5,"132465"],
+  ["Endothelial",5723,3.4,257.9,"144735"],["Mural",5447,4.0,77.2,"144735"],["Fibroblast",9830,1.4,110.2,"144735"],
+  ["Myeloid",5023,2.3,34.6,"144735"],["Lymphoid",3347,0.04,5.7,"144735"],["Malignant epi.",6268,0.1,4.3,"144735"],
+  ["Normal epi.",7875,0.04,0.3,"144735"]];
+ const sv=document.getElementById("floor"),W=900,H=400,L=66,R=22,T=22,B=52;
+ const x0=2000,x1=24000,y0=.03,y1=500;
+ const X=v=>L+(Math.log10(v)-Math.log10(x0))/(Math.log10(x1)-Math.log10(x0))*(W-L-R);
+ const Y=v=>T+(1-(Math.log10(v)-Math.log10(y0))/(Math.log10(y1)-Math.log10(y0)))*(H-T-B);
+ let s="";
+ [3000,6000,12000,24000].forEach(v=>{s+=`<line x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${H-B}" stroke="#2a2a30"/>
+   <text x="${X(v)}" y="${H-B+20}" fill="#6e6a64" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="middle">${v/1000}k</text>`});
+ [.1,1,10,100].forEach(v=>{s+=`<line x1="${L}" y1="${Y(v)}" x2="${W-R}" y2="${Y(v)}" stroke="#2a2a30"/>
+   <text x="${L-10}" y="${Y(v)+4}" fill="#6e6a64" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="end">${v}</text>`});
+ // floor curve: cpm = -ln(0.9)/depth*1e6
+ let pts=[];for(let i=0;i<=60;i++){const d=x0*Math.pow(x1/x0,i/60);pts.push(`${X(d).toFixed(1)},${Y(105360/d).toFixed(1)}`)}
+ s+=`<polygon points="${X(x0)},${H-B} ${pts.join(" ")} ${X(x1)},${H-B}" fill="#eb6263" opacity="0.045"/>`;
+ s+=`<polyline points="${pts.join(" ")}" fill="none" stroke="#eb6263" stroke-width="1.6" stroke-dasharray="5 4" opacity=".75"/>`;
+ s+=`<text x="${X(3100)}" y="${Y(105360/3100)-12}" fill="#eb6263" font-size="11.5" font-weight="600" opacity=".9">detection floor</text>`;
+ s+=`<text x="${W-R-10}" y="${Y(105360/x1)+22}" fill="#6e6a64" font-size="10.5" text-anchor="end">below the curve: indistinguishable from zero at that depth</text>`;
+ P.forEach(([c,d,b3,a5,co])=>{const o=co==="132465"?1:.62;
+  s+=`<circle cx="${X(d)}" cy="${Y(Math.max(y0*1.4,a5))}" r="6" fill="#d28e05" opacity="${o}"/>`;
+  s+=`<circle cx="${X(d)}" cy="${Y(Math.max(y0*1.4,b3))}" r="6" fill="#338ced" opacity="${o}"/>`;});
+ [["Endothelial",7661,264.6,10,-13],["Fibroblast",11301,151.2,10,-12],["Mural",9058,58.2,10,-12],["Myeloid",4808,42.2,-10,-12],["Malignant epi.",19351,0.7,-8,-13],["Lymphoid",2590,6.7,10,-11]]
+  .forEach(([n,d,v,dx,dy])=>{s+=`<text x="${X(d)+dx}" y="${Y(v)+dy}" fill="#a8a39b" font-size="11" text-anchor="${dx<0?"end":"start"}">${n}</text>`});
+ s+=`<text x="${L}" y="${H-10}" fill="#6e6a64" font-size="11">median UMI per cell →</text>`;
+ s+=`<text transform="translate(16,${T+118}) rotate(-90)" fill="#6e6a64" font-size="11">pseudobulk CPM →</text>`;
+ s+=`<g transform="translate(${W-R-168},${T+4})">
+   <circle cx="6" cy="6" r="6" fill="#d28e05"/><text x="19" y="10" fill="#a8a39b" font-size="11.5">ITGA5</text>
+   <circle cx="6" cy="28" r="6" fill="#338ced"/><text x="19" y="32" fill="#a8a39b" font-size="11.5">ITGB3</text>
+   <text x="0" y="52" fill="#6e6a64" font-size="10">solid GSE132465 · faded GSE144735</text>
+   <text x="0" y="68" fill="#6e6a64" font-size="10">zero plotted at axis floor</text></g>`;
+ sv.innerHTML=s;
+})();
+
+/* ---------- patient slopegraphs ---------- */
+(function(){
+ const B3=[[4.3,10.4],[0,0],[1.7,0],[1.4,2.5],[0,0],[0,6.1],[5.0,1.7],[0,3.7],[0,3.1],[1.1,8.4],[0,0]];
+ const A5=[[90.9,221.1],[108.1,243.7],[137.0,207.4],[98.7,194.4],[72.2,310.7],[121.0,335.8],[94.8,327.7],[154.7,218.0],[158.9,283.0],[142.1,147.1],[154.6,220.7]];
+ const FLOOR=13.8;
+ function slope(id,data,col,max,ticks,floorLabel){
+  const W=320,H=250,T=26,B=36,xa=70,xb=250;
+  const Y=v=>T+(1-v/max)*(H-T-B);
+  let s="";
+  // detection-floor band
+  s+=`<rect x="${xa}" y="${Y(FLOOR)}" width="${xb-xa}" height="${H-B-Y(FLOOR)}" fill="#eb6263" opacity=".07"/>`;
+  s+=`<line x1="${xa}" y1="${Y(FLOOR)}" x2="${xb}" y2="${Y(FLOOR)}" stroke="#eb6263" stroke-width="1.3" stroke-dasharray="4 3" opacity=".8"/>`;
+  if(floorLabel) s+=`<text x="${xb}" y="${Y(FLOOR)-7}" fill="#eb6263" font-size="10" text-anchor="end">${floorLabel}</text>`;
+  s+=`<line x1="${xa}" y1="${T}" x2="${xa}" y2="${H-B}" stroke="#2a2a30"/><line x1="${xb}" y1="${T}" x2="${xb}" y2="${H-B}" stroke="#2a2a30"/>`;
+  s+=`<text x="${xa}" y="${H-B+20}" fill="#a8a39b" font-size="11.5" text-anchor="middle">Normal</text>`;
+  s+=`<text x="${xb}" y="${H-B+20}" fill="#a8a39b" font-size="11.5" text-anchor="middle">Tumor</text>`;
+  ticks.forEach(v=>{s+=`<text x="${xa-11}" y="${Y(v)+4}" fill="#6e6a64" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="end">${v}</text>`});
+  data.forEach(([n,t])=>{
+   const dir=t>n?1:(t<n?-1:0);
+   const c=dir>0?col:(dir<0?"#eb6263":"#6e6a64"), o=dir?.85:.5;
+   s+=`<line x1="${xa}" y1="${Y(n)}" x2="${xb}" y2="${Y(t)}" stroke="${c}" stroke-width="${dir?2:1.4}" opacity="${o}" stroke-dasharray="${dir?"":"3 3"}"/>`;
+   s+=`<circle cx="${xa}" cy="${Y(n)}" r="3.2" fill="${c}" opacity="${o}"/><circle cx="${xb}" cy="${Y(t)}" r="3.2" fill="${c}" opacity="${o}"/>`});
+  s+=`<text x="${xa-11}" y="${T-9}" fill="#6e6a64" font-size="10.5" text-anchor="start">CPM</text>`;
+  document.getElementById(id).innerHTML=s;
+ }
+ slope("slb3",B3,"#338ced",20,[0,10,20],"detection floor 13.8");
+ slope("sla5",A5,"#d28e05",350,[0,175,350],"floor 13.8");
+})();
+
+/* ---------- forest ---------- */
+(function(){
+ const F=[{c:"Endothelial",g:"ITGA5",e:1.03,ci:[0.52,1.55],i2:55},{c:"Endothelial",g:"ITGB3",e:0.73,ci:[-0.13,1.59],i2:0},
+  {c:"Fibroblast",g:"ITGA5",e:1.42,ci:[0.50,2.34],i2:79},{c:"Fibroblast",g:"ITGB3",e:-0.83,ci:[-1.66,0.00],i2:64},
+  {c:"Mural",g:"ITGA5",e:2.33,ci:[-1.19,5.85],i2:82},{c:"Mural",g:"ITGB3",e:1.54,ci:[-1.31,4.38],i2:80}];
+ const LO=-2,HI=4,X=v=>(Math.max(LO,Math.min(HI,v))-LO)/(HI-LO)*100;
+ document.getElementById("forest").innerHTML=F.map(d=>{
+  const col=d.g==="ITGA5"?"var(--a5)":"var(--b3)", sig=d.ci[0]>0||d.ci[1]<0;
+  return `<div class="frw"><div class="fnm">${d.g}<em>${d.c}</em></div>
+   <div class="ftk"><div class="fz" style="left:${X(0)}%"></div>
+    <div class="fci" style="left:${X(d.ci[0])}%;width:${X(d.ci[1])-X(d.ci[0])}%;background:${col};opacity:.55"></div>
+    <div class="fcap" style="left:${X(d.ci[0])}%;background:${col};opacity:.55"></div>
+    <div class="fcap" style="left:${X(d.ci[1])}%;background:${col};opacity:.55"></div>
+    <div class="fdm" style="left:${X(d.e)}%;background:${sig?col:"transparent"};border:1.5px solid ${col}"></div></div>
+   <div class="fvl"><b>${d.e>0?"+":""}${d.e.toFixed(2)}</b> [${d.ci[0].toFixed(2)}, ${d.ci[1].toFixed(2)}] I²&nbsp;${d.i2}%</div></div>`}).join("");
+})();
+</script>
+</body>
+</html>
